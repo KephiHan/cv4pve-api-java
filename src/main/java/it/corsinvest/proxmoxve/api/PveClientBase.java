@@ -240,6 +240,44 @@ public class PveClientBase {
     }
 
     /**
+     * Ticket of the session: the PVEAuthCookie given by the last login, or the
+     * one set with {@link #setTicket(String, String)}.
+     *
+     * @return String the ticket, null when there is no session
+     */
+    public String getTicketPVEAuthCookie() {
+        return _ticketPVEAuthCookie;
+    }
+
+    /**
+     * CSRF prevention token that goes with {@link #getTicketPVEAuthCookie()}.
+     *
+     * @return String the CSRF prevention token, null when there is no session
+     */
+    public String getTicketCSRFPreventionToken() {
+        return _ticketCSRFPreventionToken;
+    }
+
+    /**
+     * Use the ticket of an earlier login instead of a new login, for example a
+     * ticket kept in a cache and shared by several clients. Proxmox VE accepts a
+     * ticket for two hours; a request with an expired ticket answers 401.
+     * Null for both ends the session.
+     *
+     * @param pveAuthCookie       ticket (PVEAuthCookie) given by the login
+     * @param csrfPreventionToken CSRF prevention token given with the ticket
+     * @throws IllegalArgumentException if only one of the two is given: without
+     *                                  the token the ticket would not be sent
+     */
+    public void setTicket(String pveAuthCookie, String csrfPreventionToken) {
+        if ((pveAuthCookie == null) != (csrfPreventionToken == null)) {
+            throw new IllegalArgumentException("the ticket and its CSRF prevention token go together");
+        }
+        _ticketPVEAuthCookie = pveAuthCookie;
+        _ticketCSRFPreventionToken = csrfPreventionToken;
+    }
+
+    /**
      * Second factor as Proxmox VE expects it in the response to a TFA challenge:
      * 'type:value'. A code without a type is a TOTP code.
      *
