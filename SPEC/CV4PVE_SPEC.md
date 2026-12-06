@@ -34,4 +34,6 @@ git push origin master
 
 ## 版本与发布
 
-版本号与制品坐标（是否沿用上游的 `it.corsinvest.proxmoxve:cv4pve-api-java`）随需求 171 一起确定。确定之前改动只记在 `CHANGELOG.md` 的 `[Unreleased]` 下，`pom.xml` 的版本号保持上游的 `9.2.3`，不产出给 ProxmoxSDK 使用的 jar。
+- 制品坐标：`net.dabaiyun:cv4pve-api-java`（2026-12-07 随需求 171 确定）。groupId 与上游不同：上游在 Maven Central 发布 `it.corsinvest.proxmoxve:cv4pve-api-java`，同一坐标会与上游制品混淆。
+- 版本号：上游版本加一段 fork 修订号，如 `9.2.3.1`。跟上游升级时前三段随上游，修订号从 1 重新计；只改 fork 自身时修订号加 1。
+- 发布：随需求 171 收尾时合并到 `master`、打 tag `v9.2.3.1`、建 GitHub Release；在那之前 `CHANGELOG.md` 的条目留在 `[Unreleased]` 下。开发期间 ProxmoxSDK 用的 jar 只从已提交的功能分支构建。

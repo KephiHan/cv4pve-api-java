@@ -7,6 +7,9 @@ The major and minor version follow Proxmox VE (9.2.x targets Proxmox VE 9.2); th
 
 ## [Unreleased]
 
+### Changed
+- Maven coordinates of this fork: `net.dabaiyun:cv4pve-api-java`, version `9.2.3.1` (upstream version plus a fork revision), so that it cannot be mistaken for the upstream artifact on Maven Central
+
 ### Added
 - Ticket of the session: `getTicketPVEAuthCookie()` and `getTicketCSRFPreventionToken()` read it; `setTicket(ticket, csrfPreventionToken)` uses the ticket of an earlier login instead of a new login, for example a ticket kept in a cache and shared by several clients. Giving only one of the two throws `IllegalArgumentException`, because the ticket is sent only together with its token
 
