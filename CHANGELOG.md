@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 The major and minor version follow Proxmox VE (9.2.x targets Proxmox VE 9.2); the patch number can include breaking changes, listed under "Changed (breaking)".
 
+## [Unreleased]
+
+### Added
+- Ticket of the session: `getTicketPVEAuthCookie()` and `getTicketCSRFPreventionToken()` read it; `setTicket(ticket, csrfPreventionToken)` uses the ticket of an earlier login instead of a new login, for example a ticket kept in a cache and shared by several clients. Giving only one of the two throws `IllegalArgumentException`, because the ticket is sent only together with its token
+
 ## [9.2.3] - 2026-10-03
 
 ### Added
