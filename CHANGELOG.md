@@ -13,6 +13,9 @@ The major and minor version follow Proxmox VE (9.2.x targets Proxmox VE 9.2); th
 ### Added
 - Ticket of the session: `getTicketPVEAuthCookie()` and `getTicketCSRFPreventionToken()` read it; `setTicket(ticket, csrfPreventionToken)` uses the ticket of an earlier login instead of a new login, for example a ticket kept in a cache and shared by several clients. Giving only one of the two throws `IllegalArgumentException`, because the ticket is sent only together with its token
 
+### Fixed
+- The path of a request is percent-encoded. The id of a disk move task (`...:qmmove:8171-virtio1>8172-virtio1:root@pam:`) and a volume name with a space or a non-ASCII character threw `IllegalArgumentException` before the request was sent, so the status of such a task could not be read
+
 ## [9.2.3] - 2026-10-03
 
 ### Added

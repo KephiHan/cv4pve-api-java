@@ -18,6 +18,7 @@
 | # | 差异 | 原因 |
 |---|---|---|
 | 1 | `PveClientBase` 新增 `getTicketPVEAuthCookie()`、`getTicketCSRFPreventionToken()`、`setTicket(ticket, csrfPreventionToken)`，测试在 `LoginTest` | FreeMyKvm 把登录票据缓存在 Redis，多个客户端实例共用，免得每次调用都登录。上游的票据字段是私有的，没有读取和设置的方法 |
+| 2 | 请求路径按 URI 规则编码（`PveClientBase.encodePath`），测试在 `RequestTest` | 上游用 `URI.create` 拼接原样的路径。移动磁盘任务的 UPID 含 `>`（`qmmove:8171-virtio1>8172-virtio1`），卷名可能含空格或非 ASCII 字符，都会在发出请求前抛 `IllegalArgumentException`，这类任务的状态读不到。2026-12-07 需求 171 在 PVE 9.2 真机上发现 |
 
 `setTicket` 要求两个值同时给出，或同时为 null（结束会话）。上游只在 CSRF 令牌不为空时才发送票据，只给一个会让请求以未登录身份发出，所以这种情况直接抛 `IllegalArgumentException`。
 
