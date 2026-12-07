@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 The major and minor version follow Proxmox VE (9.2.x targets Proxmox VE 9.2); the patch number can include breaking changes, listed under "Changed (breaking)".
 
-## [Unreleased]
+## [9.2.3.1] - 2026-12-08
 
 ### Changed
 - Maven coordinates of this fork: `net.dabaiyun:cv4pve-api-java`, version `9.2.3.1` (upstream version plus a fork revision), so that it cannot be mistaken for the upstream artifact on Maven Central
