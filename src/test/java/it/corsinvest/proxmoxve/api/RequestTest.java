@@ -110,6 +110,26 @@ class RequestTest {
     }
 
     @Test
+    void taskIdOfADiskMoveReachesTheServer() {
+        var upid = "UPID:cc01:00165D04:0BD0CF62:6B167FD0:qmmove:8171-virtio1>8172-virtio1:root@pam:";
+
+        var result = client.get("/nodes/cc01/tasks/" + upid + "/status", null);
+
+        assertEquals(200, result.getStatusCode());
+        assertEquals("/api2/json/nodes/cc01/tasks/" + upid + "/status", server.lastRequest().path());
+        assertEquals("/nodes/cc01/tasks/" + upid + "/status", result.getRequestResource());
+    }
+
+    @Test
+    void percentSpaceAndNonAsciiInAResourceReachTheServerAsTheyAre() {
+        var volume = "local:iso/a b%20c città.iso";
+
+        client.delete("/nodes/cc01/storage/local/content/" + volume, null);
+
+        assertEquals("/api2/json/nodes/cc01/storage/local/content/" + volume, server.lastRequest().path());
+    }
+
+    @Test
     void apiTokenIsSentInAuthorizationHeader() {
         client.setApiToken("root@pam!test=11111111-2222-3333-4444-555555555555");
         client.get("/version", null);
