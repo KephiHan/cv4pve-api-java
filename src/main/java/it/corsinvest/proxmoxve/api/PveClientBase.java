@@ -240,6 +240,44 @@ public class PveClientBase {
     }
 
     /**
+     * Ticket of the session: the PVEAuthCookie given by the last login, or the
+     * one set with {@link #setTicket(String, String)}.
+     *
+     * @return String the ticket, null when there is no session
+     */
+    public String getTicketPVEAuthCookie() {
+        return _ticketPVEAuthCookie;
+    }
+
+    /**
+     * CSRF prevention token that goes with {@link #getTicketPVEAuthCookie()}.
+     *
+     * @return String the CSRF prevention token, null when there is no session
+     */
+    public String getTicketCSRFPreventionToken() {
+        return _ticketCSRFPreventionToken;
+    }
+
+    /**
+     * Use the ticket of an earlier login instead of a new login, for example a
+     * ticket kept in a cache and shared by several clients. Proxmox VE accepts a
+     * ticket for two hours; a request with an expired ticket answers 401.
+     * Null for both ends the session.
+     *
+     * @param pveAuthCookie       ticket (PVEAuthCookie) given by the login
+     * @param csrfPreventionToken CSRF prevention token given with the ticket
+     * @throws IllegalArgumentException if only one of the two is given: without
+     *                                  the token the ticket would not be sent
+     */
+    public void setTicket(String pveAuthCookie, String csrfPreventionToken) {
+        if ((pveAuthCookie == null) != (csrfPreventionToken == null)) {
+            throw new IllegalArgumentException("the ticket and its CSRF prevention token go together");
+        }
+        _ticketPVEAuthCookie = pveAuthCookie;
+        _ticketCSRFPreventionToken = csrfPreventionToken;
+    }
+
+    /**
      * Second factor as Proxmox VE expects it in the response to a TFA challenge:
      * 'type:value'. A code without a type is a TOTP code.
      *
@@ -394,6 +432,32 @@ public class PveClientBase {
         }
     }
 
+    private static final String PATH_CHARACTERS = "-._~!$&'()*+,;=:@/";
+    private static final char[] HEX = "0123456789ABCDEF".toCharArray();
+
+    /**
+     * Percent-encode what a URI path cannot hold. The resource carries values as
+     * they are, such as the id of a disk move task ('qmmove:100-scsi0&gt;101-scsi0')
+     * or a volume with spaces; Proxmox VE decodes the path. '%' is encoded too,
+     * because the values are raw, not already encoded.
+     *
+     * @param resource path of the resource
+     * @return path that can be put in a URI
+     */
+    static String encodePath(String resource) {
+        var bytes = resource.getBytes(StandardCharsets.UTF_8);
+        var path = new StringBuilder(bytes.length);
+        for (var b : bytes) {
+            var c = (char) (b & 0xff);
+            if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || PATH_CHARACTERS.indexOf(c) >= 0) {
+                path.append(c);
+            } else {
+                path.append('%').append(HEX[(b >> 4) & 0x0f]).append(HEX[b & 0x0f]);
+            }
+        }
+        return path.toString();
+    }
+
     /**
      * Build URL-encoded query string from parameters
      *
@@ -491,7 +555,7 @@ public class PveClientBase {
             Map<String, Object> parameters,
             ResponseType responseType) {
         // the url without the query string is the one written in the log
-        var resourceUrl = getApiUrl(responseType) + resource;
+        var resourceUrl = getApiUrl(responseType) + encodePath(resource);
         var url = resourceUrl;
 
         // decode http method

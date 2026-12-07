@@ -140,4 +140,46 @@ class LoginTest {
         assertEquals("totp:123456", PveClientBase.getTfaResponse("123456"));
         assertEquals("recovery:abcd-1234", PveClientBase.getTfaResponse("recovery:abcd-1234"));
     }
+
+    @Test
+    void ticketOfTheLoginCanBeRead() throws Exception {
+        assertNull(client.getTicketPVEAuthCookie());
+        assertNull(client.getTicketCSRFPreventionToken());
+        server.enqueueData(TICKET);
+
+        assertTrue(client.login("root", "secret"));
+
+        assertEquals("PVE:root@pam:TICKET", client.getTicketPVEAuthCookie());
+        assertEquals("CSRF-TOKEN", client.getTicketCSRFPreventionToken());
+    }
+
+    @Test
+    void ticketOfAnEarlierLoginIsUsedWithoutLoginAgain() throws Exception {
+        client.setTicket("PVE:root@pam:TICKET", "CSRF-TOKEN");
+
+        client.get("/version", null);
+
+        var requests = server.requests();
+        assertEquals(1, requests.size());
+        assertEquals("/api2/json/version", requests.get(0).path());
+        assertEquals("PVEAuthCookie=PVE:root@pam:TICKET", requests.get(0).header("Cookie"));
+        assertEquals("CSRF-TOKEN", requests.get(0).header("CSRFPreventionToken"));
+    }
+
+    @Test
+    void ticketWithoutItsTokenIsRefused() {
+        assertThrows(IllegalArgumentException.class, () -> client.setTicket("PVE:root@pam:TICKET", null));
+        assertThrows(IllegalArgumentException.class, () -> client.setTicket(null, "CSRF-TOKEN"));
+    }
+
+    @Test
+    void noTicketEndsTheSession() throws Exception {
+        client.setTicket("PVE:root@pam:TICKET", "CSRF-TOKEN");
+        client.setTicket(null, null);
+
+        client.get("/version", null);
+
+        assertNull(server.lastRequest().header("Cookie"));
+        assertNull(server.lastRequest().header("CSRFPreventionToken"));
+    }
 }

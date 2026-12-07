@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 The major and minor version follow Proxmox VE (9.2.x targets Proxmox VE 9.2); the patch number can include breaking changes, listed under "Changed (breaking)".
 
+## [9.2.3.1] - 2026-12-08
+
+### Changed
+- Maven coordinates of this fork: `net.dabaiyun:cv4pve-api-java`, version `9.2.3.1` (upstream version plus a fork revision), so that it cannot be mistaken for the upstream artifact on Maven Central
+
+### Added
+- Ticket of the session: `getTicketPVEAuthCookie()` and `getTicketCSRFPreventionToken()` read it; `setTicket(ticket, csrfPreventionToken)` uses the ticket of an earlier login instead of a new login, for example a ticket kept in a cache and shared by several clients. Giving only one of the two throws `IllegalArgumentException`, because the ticket is sent only together with its token
+
+### Fixed
+- The path of a request is percent-encoded. The id of a disk move task (`...:qmmove:8171-virtio1>8172-virtio1:root@pam:`) and a volume name with a space or a non-ASCII character threw `IllegalArgumentException` before the request was sent, so the status of such a task could not be read
+
 ## [9.2.3] - 2026-10-03
 
 ### Added
